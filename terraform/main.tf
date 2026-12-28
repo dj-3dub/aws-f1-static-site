@@ -24,7 +24,7 @@ resource "aws_s3_bucket_website_configuration" "f1_site_website" {
   }
 
   error_document {
-    key = "index.html"
+    key = "404.html"
   }
 }
 

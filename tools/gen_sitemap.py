@@ -11,7 +11,7 @@ def build_sitemap(base_url:str, root:str)->str:
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames.sort()
         for fn in sorted(filenames):
-            if fn.startswith('.'):
+            if fn.startswith('.') or fn == "404.html":
                 continue
             if not any(fn.lower().endswith(ext) for ext in (".html",".htm")):
                 continue
