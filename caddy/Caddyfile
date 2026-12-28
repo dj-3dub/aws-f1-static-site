@@ -1,0 +1,17 @@
+# --- Edit this domain to match your homelab DNS/hosts entry ---
+f1.pizza {
+  encode zstd gzip
+  tls internal
+
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    X-Frame-Options "DENY"
+    Content-Security-Policy "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none';"
+  }
+
+  # Cache-Control comes from nginx (local_nginx/nginx.conf).
+  reverse_proxy localhost:8081
+}

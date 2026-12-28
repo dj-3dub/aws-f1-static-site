@@ -59,10 +59,13 @@ resource "aws_s3_bucket_policy" "public_read" {
 locals {
   website_dir = "${path.module}/../website"
 
-  # Only the page, its styles, and its assets are published.
+  # robots.txt and sitemap.xml are left out: they point at the homelab domain.
   website_files = setunion(
     fileset(local.website_dir, "*.{html,css}"),
     fileset(local.website_dir, "assets/**"),
+    fileset(local.website_dir, "favicon.{ico,svg}"),
+    fileset(local.website_dir, "favicons/**"),
+    fileset(local.website_dir, "*.webmanifest"),
   )
 
   content_types = {
@@ -76,6 +79,9 @@ locals {
     svg  = "image/svg+xml"
     mp4  = "video/mp4"
     webm = "video/webm"
+    ico  = "image/x-icon"
+
+    webmanifest = "application/manifest+json"
   }
 }
 
