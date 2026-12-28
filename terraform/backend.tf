@@ -1,6 +1,5 @@
-# Copy to backend.tf once the state bucket exists, then run:
-#   terraform init -migrate-state
-# Requires Terraform 1.11 or newer for use_lockfile.
+# State lives in the private bucket created by state-bucket/.
+# use_lockfile needs Terraform 1.11 or newer.
 terraform {
   backend "s3" {
     bucket       = "f1-homelab-tfstate-49c3df1f"
