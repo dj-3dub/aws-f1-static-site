@@ -51,6 +51,16 @@ resource "aws_s3_bucket_policy" "public_read" {
         Principal = "*"
         Action    = ["s3:GetObject"]
         Resource  = "${aws_s3_bucket.f1_site.arn}/*"
+      },
+      {
+        Sid       = "CloudFrontReadGetObject"
+        Effect    = "Allow"
+        Principal = { Service = "cloudfront.amazonaws.com" }
+        Action    = ["s3:GetObject"]
+        Resource  = "${aws_s3_bucket.f1_site.arn}/*"
+        Condition = {
+          StringEquals = { "AWS:SourceArn" = aws_cloudfront_distribution.site.arn }
+        }
       }
     ]
   })
@@ -93,6 +103,9 @@ resource "aws_s3_object" "site" {
   source       = "${local.website_dir}/${each.value}"
   content_type = lookup(local.content_types, lower(reverse(split(".", each.value))[0]), "application/octet-stream")
   source_hash  = filemd5("${local.website_dir}/${each.value}")
+
+  # Filenames are not versioned, so pages and styles are rechecked on each visit.
+  cache_control = can(regex("\\.(html|css|webmanifest)$", each.value)) ? "no-cache" : "public, max-age=86400"
 }
 
 # index.html was previously managed as a single resource.
