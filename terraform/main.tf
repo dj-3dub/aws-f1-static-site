@@ -56,10 +56,41 @@ resource "aws_s3_bucket_policy" "public_read" {
   })
 }
 
-resource "aws_s3_object" "index" {
+locals {
+  website_dir = "${path.module}/../website"
+
+  # Only the page, its styles, and its assets are published.
+  website_files = setunion(
+    fileset(local.website_dir, "*.{html,css}"),
+    fileset(local.website_dir, "assets/**"),
+  )
+
+  content_types = {
+    html = "text/html"
+    css  = "text/css"
+    gif  = "image/gif"
+    png  = "image/png"
+    jpg  = "image/jpeg"
+    jpeg = "image/jpeg"
+    webp = "image/webp"
+    svg  = "image/svg+xml"
+    mp4  = "video/mp4"
+    webm = "video/webm"
+  }
+}
+
+resource "aws_s3_object" "site" {
+  for_each = local.website_files
+
   bucket       = aws_s3_bucket.f1_site.id
-  key          = "index.html"
-  source       = "${path.module}/../website/index.html"
-  content_type = "text/html"
-  source_hash  = filemd5("${path.module}/../website/index.html")
+  key          = each.value
+  source       = "${local.website_dir}/${each.value}"
+  content_type = lookup(local.content_types, lower(reverse(split(".", each.value))[0]), "application/octet-stream")
+  source_hash  = filemd5("${local.website_dir}/${each.value}")
+}
+
+# index.html was previously managed as a single resource.
+moved {
+  from = aws_s3_object.index
+  to   = aws_s3_object.site["index.html"]
 }
