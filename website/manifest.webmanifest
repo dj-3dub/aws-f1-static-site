@@ -1,0 +1,12 @@
+{
+  "name": "AWS F1 Static Site",
+  "short_name": "F1 Site",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {"src": "/favicon.ico", "sizes": "48x48 32x32 16x16", "type": "image/x-icon"},
+    {"src": "/favicons/favicon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

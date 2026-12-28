@@ -1,0 +1,11 @@
+services:
+  web:
+    build:
+      context: ./local_nginx
+      dockerfile: Dockerfile
+    container_name: f1site-nginx
+    ports:
+      - "8081:80"
+    volumes:
+      - ./website:/usr/share/nginx/html:ro
+    restart: unless-stopped
